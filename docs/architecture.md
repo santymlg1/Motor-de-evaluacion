@@ -20,3 +20,5 @@ El sistema sigue una arquitectura multimodular Maven con Java 21 y Scala 3.3.4 s
 
 
 <!-- Documentacion tecnica de arquitectura multimodular -->
+
+<!-- Documentacion tecnica de arquitectura multimodular -->
