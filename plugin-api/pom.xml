@@ -21,3 +21,5 @@
         </plugins>
     </build>
 </project><!-- Contrato Evaluator, ExecutionContext y EvaluationResult -->
+
+<!-- Contrato base Evaluator, ExecutionContext y EvaluationResult<T> -->
