@@ -20,3 +20,5 @@ nbproject/
 *.sqlite
 *.sqlite3
 .env
+
+# Ignored build artifacts, IDE files, and local SQLite databases
