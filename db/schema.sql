@@ -9,3 +9,5 @@ CREATE TABLE IF NOT EXISTS decision_records (
     created_at TEXT NOT NULL
 );
 -- Esquema de persistencia para auditoria de decisiones
+
+-- Esquema de persistencia para auditoria de decisiones
