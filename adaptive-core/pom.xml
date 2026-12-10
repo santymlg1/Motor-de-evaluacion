@@ -46,4 +46,4 @@
             </plugin>
         </plugins>
     </build>
-</project>
+</project><!-- Nucleo adaptativo y carga por Reflection -->
