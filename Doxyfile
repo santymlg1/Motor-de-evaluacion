@@ -1,0 +1,9 @@
+PROJECT_NAME           = "Motor de Evaluacion Adaptativo"
+OUTPUT_DIRECTORY       = docs/doxygen
+CREATE_SUBDIRS         = NO
+INPUT                  = plugin-api/src domain/src adaptive-core/src plugins-java/src plugins-scala/src persistence/src launcher/src
+RECURSIVE              = YES
+EXTRACT_ALL            = YES
+GENERATE_HTML          = YES
+GENERATE_LATEX         = NO
+HAVE_DOT               = YES

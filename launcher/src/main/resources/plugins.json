@@ -1,0 +1,7 @@
+{
+  "evaluators": [
+    "utp.edu.pe.plugins.java.StyleEvaluator",
+    "utp.edu.pe.plugins.java.SyntaxEvaluator",
+    "utp.edu.pe.plugins.scala.ScalaDeepEvaluator"
+  ]
+}

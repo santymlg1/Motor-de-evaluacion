@@ -1,14 +1,35 @@
 package utp.edu.pe.plugins.java;
 
-import utp.edu.pe.plugin.api.EvaluationResult;
-import utp.edu.pe.plugin.api.Evaluator;
+import pe.edu.utp.poo.api.EvaluationResult;
+import pe.edu.utp.poo.api.Evaluator;
+import pe.edu.utp.poo.api.ExecutionContext;
 
 public class StyleEvaluator implements Evaluator {
     @Override
-    public EvaluationResult evaluate(String submission) {
-        if (submission.contains("\t")) {
-            return new EvaluationResult(50.0, "Estilo penalizado por usar tabulaciones.");
+    public String id() {
+        return "java-style-evaluator";
+    }
+
+    @Override
+    public boolean supports(ExecutionContext context) {
+        return context != null && !context.isHighPrecisionRequired();
+    }
+
+    @Override
+    public EvaluationResult<String> evaluate(String submission) {
+        if (submission == null || submission.isBlank()) {
+            return new EvaluationResult<>(0.0, "Sin contenido para evaluar estilo.", "STYLE_EMPTY");
         }
-        return new EvaluationResult(100.0, "Estilo de código perfecto.");
+        int lineCount = submission.split("\\R").length;
+        boolean usesCamelCaseHint = submission.matches("(?s).*\\b[a-z][a-zA-Z0-9]*\\b.*");
+        double score = usesCamelCaseHint ? 90.0 : 65.0;
+        if (lineCount > 120) {
+            score -= 15.0;
+        }
+        return new EvaluationResult<>(
+                Math.max(0.0, score),
+                "Estilo evaluado (" + lineCount + " lineas analizadas).",
+                "STYLE_OK"
+        );
     }
 }
