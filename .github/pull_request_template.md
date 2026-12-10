@@ -15,3 +15,5 @@
 - [ ] Se probó la ejecución de los escenarios
 
 <!-- Plantilla de revision para Pull Requests -->
+
+<!-- Plantilla de revision para Pull Requests -->
