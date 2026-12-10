@@ -7,3 +7,4 @@ EXTRACT_ALL            = YES
 GENERATE_HTML          = YES
 GENERATE_LATEX         = NO
 HAVE_DOT               = YES
+# Doxygen documentation configuration
