@@ -18,3 +18,5 @@ El sistema sigue una arquitectura multimodular Maven con Java 21 y Scala 3.3.4 s
 
 \- \*\*Lanzador (`launcher`):\*\* orquesta la ejecución de los escenarios desde `Main`.
 
+
+<!-- Documentacion tecnica de arquitectura multimodular -->
