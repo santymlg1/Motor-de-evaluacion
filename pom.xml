@@ -110,3 +110,4 @@
         </pluginManagement>
     </build>
 </project>
+<!-- POM padre multimodular Java 21 + Scala 3.3.4 -->
