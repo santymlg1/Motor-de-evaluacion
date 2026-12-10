@@ -1,320 +1,182 @@
-\# Motor de Evaluación Adaptativo (Java + Scala)
+# Motor de Evaluación Adaptativo (Java 21 + Scala 3)
 
+Sistema multimodular desarrollado en **Java 21** y **Scala 3.3.4** con **Maven**, diseñado para seleccionar y cambiar dinámicamente en tiempo de ejecución la estrategia de evaluación de código fuente según las condiciones del entorno (`ExecutionContext`) y registrar cada decisión en **SQLite** mediante **JDBC**.
 
+---
 
-Sistema multimodular construido en \*\*Java 21\*\* y \*\*Scala 3.3.4\*\* con \*\*Maven\*\*, capaz de seleccionar y cambiar automáticamente en tiempo de ejecución la estrategia de evaluación de envíos de código fuente según el escenario y las métricas de contexto (`ExecutionContext`), registrando cada decisión y resultado en una base de datos \*\*SQLite\*\* mediante \*\*JDBC\*\*.
+## Propósito y Funcionamiento
 
+En plataformas de evaluación automática de código, aplicar siempre un análisis profundo puede saturar el servidor bajo alta demanda, mientras que usar solo reglas básicas pierde precisión cuando se requiere rigor académico. Este motor resuelve ese problema adaptando su comportamiento en tiempo real:
 
+1. **Carga dinámica de plugins (`Reflection`):** `PluginReflectionLoader` lee `launcher/src/main/resources/plugins.json` e instancia dinámicamente los evaluadores disponibles en Java y Scala sin acoplamiento rígido.
+2. **Evaluación de contexto (`AdaptationRule`):** `AdaptiveEngine` analiza el escenario, la carga del sistema (`nivelCarga`) y el nivel de rigor (`exigencia`) para elegir la estrategia adecuada.
+3. **Interoperabilidad JVM (`Java + Scala`):** Combina evaluadores escritos en Java (`StyleEvaluator`, `SyntaxEvaluator`) con un analizador estructural profundo en Scala 3 (`ScalaDeepEvaluator`) ejecutándose en la misma máquina virtual.
+4. **Auditoría y persistencia (`SQLite + JDBC`):** Cada evaluación genera un `DecisionRecord` con el motivo de la selección, el puntaje obtenido y el tiempo de ejecución medido en nanosegundos (`System.nanoTime()`), almacenándolo en SQLite mediante `DecisionRepository`.
 
-\---
+---
 
-
-
-\## Arquitectura Multimodular
-
-
-
-El proyecto está organizado en 7 módulos Maven bajo el proyecto padre `motor--evaluacion`:
-
-
+## Arquitectura Multimodular
 
 | Módulo | Responsabilidad |
-
 | :--- | :--- |
-
 | `plugin-api` | Contrato principal (`Evaluator`), contexto de ejecución (`ExecutionContext`) y resultado genérico (`EvaluationResult<T>`). |
+| `domain` | Entidades (`Submission`, `DecisionRecord`), interfaz funcional (`AdaptationRule`) y reglas de decisión (`EvaluationRules`, `MetricasYReglas`). |
+| `adaptive-core` | Motor adaptativo (`AdaptiveEngine`) y cargador dinámico (`PluginReflectionLoader`) con pruebas unitarias. |
+| `plugins-java` | Evaluadores en Java (`AbstractCodeEvaluator`, `StyleEvaluator`, `SyntaxEvaluator`) verificados con JUnit 5. |
+| `plugins-scala` | Evaluador interoperable en Scala 3 (`ScalaDeepEvaluator`) para análisis estructural profundo. |
+| `persistence` | Repositorio JDBC (`DecisionRepository`) con inicialización automática de esquema y operaciones CRUD en SQLite. |
+| `launcher` | Clase principal (`Main`) que orquesta la carga de plugins, ejecuta los 3 escenarios de demostración y persiste resultados. |
 
-| `domain` | Entidades del dominio (`Submission`, `DecisionRecord`), interfaz funcional de adaptación (`AdaptationRule`) y reglas/escenarios (`EvaluationRules`, `MetricasYReglas`). |
+---
 
-| `adaptive-core` | Núcleo adaptativo (`AdaptiveEngine` y `PluginReflectionLoader`) que carga plugins por Reflection, evalúa métricas/contexto y mide el tiempo en nanosegundos. |
-
-| `plugins-java` | Implementaciones en Java del contrato `Evaluator` (`AbstractCodeEvaluator`, `StyleEvaluator` y `SyntaxEvaluator`) con pruebas unitarias en JUnit 5. |
-
-| `plugins-scala` | Implementación interoperable en Scala 3 (`ScalaDeepEvaluator`) para análisis estructural profundo sobre la misma JVM. |
-
-| `persistence` | Repositorio JDBC en SQLite (`DecisionRepository`) encargado de inicializar el esquema y ejecutar operaciones CRUD sobre `DecisionRecord`. |
-
-| `launcher` | Punto de entrada (`Main`) que carga los plugins desde `plugins.json`, ejecuta los tres escenarios por defecto y guarda los resultados en SQLite. |
-
-
-
-\---
-
-
-
-\## Diagrama de Clases UML
-
-
+## Diagrama de Clases UML
 
 ```mermaid
-
 classDiagram
-
-&#x20;   direction TB
-
-
-
-&#x20;   class Evaluator {
-
-&#x20;       <<interfaz>>
-
-&#x20;       +id() String
-
-&#x20;       +soporta(contexto ExecutionContext) boolean
-
-&#x20;       +evaluar(codigoFuente String) EvaluationResult\~?\~
-
-&#x20;   }
-
-
-
-&#x20;   class EvaluationResult\~T\~ {
-
-&#x20;       -puntaje double
-
-&#x20;       -retroalimentacion String
-
-&#x20;       -detalles T
-
-&#x20;       +obtenerPuntaje() double
-
-&#x20;       +obtenerRetroalimentacion() String
-
-&#x20;       +obtenerDetalles() T
-
-&#x20;   }
-
-
-
-&#x20;   class ExecutionContext {
-
-&#x20;       -escenario String
-
-&#x20;       -nivelCarga double
-
-&#x20;       -exigencia double
-
-&#x20;       +obtenerEscenario() String
-
-&#x20;       +obtenerNivelCarga() double
-
-&#x20;       +obtenerExigencia() double
-
-&#x20;   }
-
-
-
-&#x20;   class Submission {
-
-&#x20;       -id String
-
-&#x20;       -idEstudiante String
-
-&#x20;       -codigoFuente String
-
-&#x20;       +obtenerId() String
-
-&#x20;       +obtenerIdEstudiante() String
-
-&#x20;       +obtenerCodigoFuente() String
-
-&#x20;   }
-
-
-
-&#x20;   class DecisionRecord {
-
-&#x20;       -idEnvio String
-
-&#x20;       -escenario String
-
-&#x20;       -idEstrategia String
-
-&#x20;       -motivo String
-
-&#x20;       -puntaje double
-
-&#x20;       -duracionNanos long
-
-&#x20;       -marcaTiempo Instant
-
-&#x20;       +obtenerIdEnvio() String
-
-&#x20;       +obtenerEscenario() String
-
-&#x20;       +obtenerIdEstrategia() String
-
-&#x20;       +obtenerMotivo() String
-
-&#x20;       +obtenerPuntaje() double
-
-&#x20;       +obtenerDuracionNanos() long
-
-&#x20;       +obtenerMarcaTiempo() Instant
-
-&#x20;   }
-
-
-
-&#x20;   class AdaptationRule {
-
-&#x20;       <<interfaz funcional>>
-
-&#x20;       +seleccionarEstrategia(contexto ExecutionContext) String
-
-&#x20;   }
-
-
-
-&#x20;   class EvaluationRules {
-
-&#x20;       +decidirEstrategia(contexto ExecutionContext)$ String
-
-&#x20;       +escenariosPorDefecto()$ List\~ExecutionContext\~
-
-&#x20;   }
-
-
-
-&#x20;   class AdaptiveEngine {
-
-&#x20;       -evaluadores List\~Evaluator\~
-
-&#x20;       -regla AdaptationRule
-
-&#x20;       +AdaptiveEngine(evaluadores List\~Evaluator\~)
-
-&#x20;       +AdaptiveEngine(evaluadores List\~Evaluator\~, regla AdaptationRule)
-
-&#x20;       +evaluarEnvio(envio Submission, contexto ExecutionContext) DecisionRecord
-
-&#x20;   }
-
-
-
-&#x20;   class StyleEvaluator {
-
-&#x20;       +id() String
-
-&#x20;       +soporta(contexto ExecutionContext) boolean
-
-&#x20;       +evaluar(codigoFuente String) EvaluationResult\~String\~
-
-&#x20;   }
-
-
-
-&#x20;   class SyntaxEvaluator {
-
-&#x20;       +id() String
-
-&#x20;       +soporta(contexto ExecutionContext) boolean
-
-&#x20;       +evaluar(codigoFuente String) EvaluationResult\~String\~
-
-&#x20;   }
-
-
-
-&#x20;   class ScalaDeepEvaluator {
-
-&#x20;       +id() String
-
-&#x20;       +soporta(contexto ExecutionContext) boolean
-
-&#x20;       +evaluar(codigoFuente String) EvaluationResult\~String\~
-
-&#x20;   }
-
-
-
-&#x20;   class DecisionRepository {
-
-&#x20;       -urlJdbc String
-
-&#x20;       +DecisionRepository(rutaArchivoBd String)
-
-&#x20;       -inicializarEsquema() void
-
-&#x20;       +guardar(registro DecisionRecord) void
-
-&#x20;       +listarTodos() List\~DecisionRecord\~
-
-&#x20;   }
-
-
-
-&#x20;   class Main {
-
-&#x20;       +main(args String\[])$ void
-
-&#x20;   }
-
-
-
-&#x20;   Evaluator ..> ExecutionContext : usa
-
-&#x20;   Evaluator ..> EvaluationResult : devuelve
-
-&#x20;   StyleEvaluator ..|> Evaluator : implementa
-
-&#x20;   SyntaxEvaluator ..|> Evaluator : implementa
-
-&#x20;   ScalaDeepEvaluator ..|> Evaluator : implementa
-
-
-
-&#x20;   AdaptationRule ..> ExecutionContext : evalúa
-
-&#x20;   EvaluationRules ..> ExecutionContext : define / decide
-
-&#x20;   AdaptiveEngine --> Evaluator : selecciona y ejecuta
-
-&#x20;   AdaptiveEngine --> AdaptationRule : aplica regla
-
-&#x20;   AdaptiveEngine ..> Submission : lee
-
-&#x20;   AdaptiveEngine ..> DecisionRecord : genera
-
-
-
-&#x20;   DecisionRepository ..> DecisionRecord : guarda y consulta (SQLite)
-
-
-
-&#x20;   Main ..> Evaluator : registra
-
-&#x20;   Main ..> AdaptiveEngine : coordina
-
-&#x20;   Main ..> Submission : crea envío
-
-&#x20;   Main ..> EvaluationRules : carga escenarios
-
-&#x20;   Main ..> DecisionRepository : persiste resultados
-
-&#x20;   Main ..> StyleEvaluator : instancia
-
-&#x20;   Main ..> SyntaxEvaluator : instancia
-
-&#x20;   Main ..> ScalaDeepEvaluator : instancia
-
+    direction TB
+
+    class Evaluator {
+        <<interface>>
+        +id() String
+        +soporta(contexto ExecutionContext) boolean
+        +evaluar(codigoFuente String) EvaluationResult
+    }
+
+    class EvaluationResult {
+        -puntaje double
+        -retroalimentacion String
+        -detalles Object
+        +obtenerPuntaje() double
+        +obtenerRetroalimentacion() String
+        +obtenerDetalles() Object
+    }
+
+    class ExecutionContext {
+        -escenario String
+        -nivelCarga double
+        -exigencia double
+        +obtenerEscenario() String
+        +obtenerNivelCarga() double
+        +obtenerExigencia() double
+    }
+
+    class Submission {
+        -id String
+        -idEstudiante String
+        -codigoFuente String
+        +obtenerId() String
+        +obtenerIdEstudiante() String
+        +obtenerCodigoFuente() String
+    }
+
+    class DecisionRecord {
+        -idEnvio String
+        -escenario String
+        -idEstrategia String
+        -motivo String
+        -puntaje double
+        -duracionNanos long
+        -marcaTiempo Instant
+        +obtenerIdEnvio() String
+        +obtenerEscenario() String
+        +obtenerIdEstrategia() String
+        +obtenerMotivo() String
+        +obtenerPuntaje() double
+        +obtenerDuracionNanos() long
+        +obtenerMarcaTiempo() Instant
+    }
+
+    class AdaptationRule {
+        <<interface>>
+        +seleccionarEstrategia(contexto ExecutionContext) String
+    }
+
+    class EvaluationRules {
+        +decidirEstrategia(contexto ExecutionContext) String
+        +escenariosPorDefecto() List
+    }
+
+    class AdaptiveEngine {
+        -evaluadores List
+        -regla AdaptationRule
+        +AdaptiveEngine(evaluadores List)
+        +AdaptiveEngine(evaluadores List, regla AdaptationRule)
+        +evaluarEnvio(envio Submission, contexto ExecutionContext) DecisionRecord
+    }
+
+    class StyleEvaluator {
+        +id() String
+        +soporta(contexto ExecutionContext) boolean
+        +evaluar(codigoFuente String) EvaluationResult
+    }
+
+    class SyntaxEvaluator {
+        +id() String
+        +soporta(contexto ExecutionContext) boolean
+        +evaluar(codigoFuente String) EvaluationResult
+    }
+
+    class ScalaDeepEvaluator {
+        +id() String
+        +soporta(contexto ExecutionContext) boolean
+        +evaluar(codigoFuente String) EvaluationResult
+    }
+
+    class DecisionRepository {
+        -urlJdbc String
+        +DecisionRepository(rutaArchivoBd String)
+        -inicializarEsquema() void
+        +guardar(registro DecisionRecord) void
+        +listarTodos() List
+    }
+
+    class Main {
+        +main(args String[]) void
+    }
+
+    Evaluator ..> ExecutionContext : usa
+    Evaluator ..> EvaluationResult : devuelve
+    StyleEvaluator ..|> Evaluator : implementa
+    SyntaxEvaluator ..|> Evaluator : implementa
+    ScalaDeepEvaluator ..|> Evaluator : implementa
+
+    AdaptationRule ..> ExecutionContext : evalua
+    EvaluationRules ..> ExecutionContext : define / decide
+    AdaptiveEngine --> Evaluator : selecciona y ejecuta
+    AdaptiveEngine --> AdaptationRule : aplica regla
+    AdaptiveEngine ..> Submission : lee
+    AdaptiveEngine ..> DecisionRecord : genera
+
+    DecisionRepository ..> DecisionRecord : guarda y consulta (SQLite)
+
+    Main ..> Evaluator : registra
+    Main ..> AdaptiveEngine : coordina
+    Main ..> Submission : crea envio
+    Main ..> EvaluationRules : carga escenarios
+    Main ..> DecisionRepository : persiste resultados
+    Main ..> StyleEvaluator : instancia
+    Main ..> SyntaxEvaluator : instancia
+    Main ..> ScalaDeepEvaluator : instancia
 ```
 
+---
 
+## Guía de Uso
 
-\---
+### Requisitos
+* **JDK 21** configurado en `JAVA_HOME` (no requiere instalar Maven aparte, incluye Maven Wrapper).
 
-
-
-\## Compilación, Pruebas y Ejecución
-
-
-
+### 1. Compilar y ejecutar pruebas unitarias (JUnit 5)
 ```powershell
-
-.\\mvnw.cmd clean verify
-
-.\\mvnw.cmd -pl launcher exec:java
-
+.\mvnw.cmd clean verify
 ```
 
+### 2. Ejecutar el motor adaptativo con los 3 escenarios
+```powershell
+.\mvnw.cmd -pl launcher exec:java
+```
+
+### Escenarios ejecutados por defecto
+* **Escenario 1 (`ESCENARIO_1_RAPIDO_ESTILO`):** Carga moderada y baja exigencia; activa `StyleEvaluator` (Java) para una revisión rápida de formato y convenciones.
+* **Escenario 2 (`ESCENARIO_2_ALTA_CARGA_SINTAXIS`):** Alta demanda del sistema; activa `SyntaxEvaluator` (Java) para validar estructura sintáctica sin penalizar el rendimiento.
+* **Escenario 3 (`ESCENARIO_3_PRECISION_SCALA`):** Alta exigencia de calidad; activa `ScalaDeepEvaluator` (Scala 3) para inspección estructural profunda.
