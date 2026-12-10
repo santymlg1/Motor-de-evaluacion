@@ -47,3 +47,5 @@
         </plugins>
     </build>
 </project><!-- Nucleo adaptativo y carga por Reflection -->
+
+<!-- Motor adaptativo y carga dinamica por Reflection -->
