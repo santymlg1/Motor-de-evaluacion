@@ -48,3 +48,5 @@
         </plugins>
     </build>
 </project><!-- Evaluador interoperable en Scala 3 -->
+
+<!-- Evaluador profundo interoperable en Scala 3 -->
