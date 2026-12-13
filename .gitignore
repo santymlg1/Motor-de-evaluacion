@@ -1,0 +1,24 @@
+/domain/target/
+/plugins-scala/target/
+/adaptive-core/target/
+/persistence/target/
+/launcher/target/
+/target/
+target/
+*/target/
+nbproject/
+*/nbproject/
+*.db
+*.sqlite
+*.sqlite3
+.env
+target/
+*/target/
+nbproject/
+*/nbproject/
+*.db
+*.sqlite
+*.sqlite3
+.env
+
+# Ignored build artifacts, IDE files, and local SQLite databases
