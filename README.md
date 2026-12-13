@@ -170,20 +170,59 @@ classDiagram
 ---
 
 ### 1. Clonar o descargar el repositorio
-```bash
-git clone [https://github.com/santymlg1/Motor-de-evaluacion.git](https://github.com/santymlg1/Motor-de-evaluacion.git)
-cd Motor-de-evaluacion
 
-2. Configurar JAVA_HOME (si aún no está configurado)
-En Windows (PowerShell):
-$env:JAVA_HOME = "C:\Program Files\Java\jdk-21"   # Ajustar a la ruta de tu JDK (ej. jdk-21 o jdk-26)
-$env:Path = "$env:JAVA_HOME\bin;$env:Path"
+    git clone https://github.com/santymlg1/Motor-de-evaluacion.git
+    cd Motor-de-evaluacion
 
-En Linux / macOS:
+---
 
-export JAVA_HOME=/usr/lib/jvm/java-21-openjdk
-export PATH="$JAVA_HOME/bin:$PATH"
+### 2. Configurar `JAVA_HOME` (si aún no está configurado)
 
-3. Compilar y ejecutar pruebas unitarias (JUnit 5)
+**En Windows (PowerShell):**
 
-En Windows (PowerShell):
+    $env:JAVA_HOME = "C:\Program Files\Java\jdk-21"
+    $env:Path = "$env:JAVA_HOME\bin;$env:Path"
+
+**En Linux / macOS:**
+
+    export JAVA_HOME=/usr/lib/jvm/java-21-openjdk
+    export PATH="$JAVA_HOME/bin:$PATH"
+
+---
+
+### 3. Compilar y ejecutar pruebas unitarias (JUnit 5)
+
+**En Windows (PowerShell):**
+
+    .\mvnw.cmd clean verify
+
+**En Linux / macOS:**
+
+    ./mvnw clean verify
+
+*(El proceso debe finalizar con **`BUILD SUCCESS`** en los 7 módulos del sistema).*
+
+---
+
+### 4. Ejecutar el motor adaptativo con los 3 escenarios
+
+**En Windows (PowerShell):**
+
+    .\mvnw.cmd -pl launcher exec:java
+
+**En Linux / macOS:**
+
+    ./mvnw -pl launcher exec:java
+
+---
+
+### Escenarios ejecutados por defecto
+* **Escenario 1 (`ESCENARIO_1_RAPIDO_ESTILO`):** Carga moderada y baja exigencia; activa `StyleEvaluator` (Java) para una revisión rápida de formato y convenciones.
+* **Escenario 2 (`ESCENARIO_2_ALTA_CARGA_SINTAXIS`):** Alta demanda del sistema; activa `SyntaxEvaluator` (Java) para validar estructura sintáctica sin penalizar el rendimiento.
+* **Escenario 3 (`ESCENARIO_3_PRECISION_SCALA`):** Alta exigencia de calidad; activa `ScalaDeepEvaluator` (Scala 3) para inspección estructural profunda.
+
+---
+
+### Solución rápida de problemas
+* **Error con `JAVA_HOME`:** Verifica que `javac -version` funcione en tu terminal y que `JAVA_HOME` apunte a la carpeta raíz del JDK (no a `/bin`).
+* **Base de datos SQLite:** El módulo `persistence` crea y gestiona automáticamente la base de datos local al ejecutarse; asegúrate de tener permisos de escritura en la carpeta del proyecto.
