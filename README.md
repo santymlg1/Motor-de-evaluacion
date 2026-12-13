@@ -238,3 +238,5 @@ classDiagram
 ### Solución rápida de problemas
 * **Error con `JAVA_HOME`:** Verifica que `javac -version` funcione en tu terminal y que `JAVA_HOME` apunte a la carpeta raíz del JDK (no a `/bin`).
 * **Base de datos SQLite:** El módulo `persistence` crea y gestiona automáticamente la base de datos local al ejecutarse; asegúrate de tener permisos de escritura en la carpeta del proyecto.
+
+Si deseas Ver Una version anterior y mejorarla a tu gusto o usar de base el codigo mira el branch anterior
