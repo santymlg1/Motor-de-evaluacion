@@ -221,7 +221,19 @@ classDiagram
 * **Escenario 2 (`ESCENARIO_2_ALTA_CARGA_SINTAXIS`):** Alta demanda del sistema; activa `SyntaxEvaluator` (Java) para validar estructura sintáctica sin penalizar el rendimiento.
 * **Escenario 3 (`ESCENARIO_3_PRECISION_SCALA`):** Alta exigencia de calidad; activa `ScalaDeepEvaluator` (Scala 3) para inspección estructural profunda.
 
----
+### Solución rápida de problemas
+
+* **Error `The JAVA_HOME environment variable is not defined correctly`:**
+  Asegúrate de que `JAVA_HOME` apunte a la carpeta raíz de tu JDK completo (donde está `bin\javac.exe`), sin incluir `\bin` al final. En Windows (PowerShell), puedes fijarlo en la sesión actual y guardarlo de forma permanente ejecutando:
+
+      $env:JAVA_HOME = "C:\Program Files\Java\jdk-26"
+      $env:Path = "$env:JAVA_HOME\bin;$env:Path"
+      [Environment]::SetEnvironmentVariable("JAVA_HOME", "C:\Program Files\Java\jdk-26", "User")
+
+  *(Reemplaza `jdk-26` por `jdk-21` u otra versión instalada según tu equipo).*
+
+* **Base de datos SQLite:**
+  El módulo `persistence` crea y gestiona automáticamente la base de datos local al ejecutarse; verifica tener permisos de escritura en la carpeta del proyecto.
 
 ### Solución rápida de problemas
 * **Error con `JAVA_HOME`:** Verifica que `javac -version` funcione en tu terminal y que `JAVA_HOME` apunte a la carpeta raíz del JDK (no a `/bin`).
