@@ -164,19 +164,26 @@ classDiagram
 ## Guía de Uso
 
 ### Requisitos
-* **JDK 21** configurado en `JAVA_HOME` (no requiere instalar Maven aparte, incluye Maven Wrapper).
+* **JDK 21 o superior** (validado en JDK 21 y JDK 26) configurado en la variable de entorno `JAVA_HOME`. Debe ser un **JDK completo** (con `javac`), no solo un JRE.
+* **Maven:** No requiere instalación previa; el repositorio incluye Maven Wrapper (`.\mvnw.cmd` en Windows y `./mvnw` en Linux/macOS).
 
-### 1. Compilar y ejecutar pruebas unitarias (JUnit 5)
-```powershell
-.\mvnw.cmd clean verify
-```
+---
 
-### 2. Ejecutar el motor adaptativo con los 3 escenarios
-```powershell
-.\mvnw.cmd -pl launcher exec:java
-```
+### 1. Clonar o descargar el repositorio
+```bash
+git clone [https://github.com/santymlg1/Motor-de-evaluacion.git](https://github.com/santymlg1/Motor-de-evaluacion.git)
+cd Motor-de-evaluacion
 
-### Escenarios ejecutados por defecto
-* **Escenario 1 (`ESCENARIO_1_RAPIDO_ESTILO`):** Carga moderada y baja exigencia; activa `StyleEvaluator` (Java) para una revisión rápida de formato y convenciones.
-* **Escenario 2 (`ESCENARIO_2_ALTA_CARGA_SINTAXIS`):** Alta demanda del sistema; activa `SyntaxEvaluator` (Java) para validar estructura sintáctica sin penalizar el rendimiento.
-* **Escenario 3 (`ESCENARIO_3_PRECISION_SCALA`):** Alta exigencia de calidad; activa `ScalaDeepEvaluator` (Scala 3) para inspección estructural profunda.
+2. Configurar JAVA_HOME (si aún no está configurado)
+En Windows (PowerShell):
+$env:JAVA_HOME = "C:\Program Files\Java\jdk-21"   # Ajustar a la ruta de tu JDK (ej. jdk-21 o jdk-26)
+$env:Path = "$env:JAVA_HOME\bin;$env:Path"
+
+En Linux / macOS:
+
+export JAVA_HOME=/usr/lib/jvm/java-21-openjdk
+export PATH="$JAVA_HOME/bin:$PATH"
+
+3. Compilar y ejecutar pruebas unitarias (JUnit 5)
+
+En Windows (PowerShell):
